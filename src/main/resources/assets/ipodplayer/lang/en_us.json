@@ -1,1 +1,5 @@
-{ "item.ipodplayer.music_player": "Redstone Player" }
+{
+  "item.ipodplayer.music_player": "Redstone Player",
+  "key.category.ipodplayer.main": "Redstone Tunes",
+  "key.ipodplayer.open": "Open Player"
+}

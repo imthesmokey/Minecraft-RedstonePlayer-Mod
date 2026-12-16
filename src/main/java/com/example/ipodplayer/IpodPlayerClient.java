@@ -1,16 +1,29 @@
 package com.example.ipodplayer;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public class IpodPlayerClient implements ClientModInitializer {
+    private static final KeyMapping.Category CATEGORY =
+            KeyMapping.Category.register(Identifier.fromNamespaceAndPath(IpodPlayerMod.MOD_ID, "main"));
+
+    private static KeyMapping openKey;
+
     @Override
     public void onInitializeClient() {
         SpotifyClient.loadConfig();
-        // Right-click with the iPod to open the player screen (client-side only).
+
+        // Right-click with the item to open the player screen (client-side only).
         UseItemCallback.EVENT.register((player, level, hand) -> {
             ItemStack stack = player.getItemInHand(hand);
             if (level.isClientSide() && stack.is(IpodPlayerMod.MUSIC_PLAYER)) {
@@ -19,5 +32,29 @@ public class IpodPlayerClient implements ClientModInitializer {
             }
             return InteractionResult.PASS;
         });
+
+        // Keybind (default M, rebindable in Options > Controls > Key Binds).
+        // Only opens the player if the item is somewhere in the player's inventory.
+        openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.ipodplayer.open",
+                InputConstants.Type.KEYSYM,
+                InputConstants.KEY_M,
+                CATEGORY));
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (openKey.consumeClick()) {
+                if (client.player != null && hasPlayer(client.player)) {
+                    client.gui.setScreen(new IpodScreen());
+                }
+            }
+        });
+    }
+
+    private static boolean hasPlayer(Player player) {
+        Inventory inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            if (inv.getItem(i).is(IpodPlayerMod.MUSIC_PLAYER)) return true;
+        }
+        return false;
     }
 }
