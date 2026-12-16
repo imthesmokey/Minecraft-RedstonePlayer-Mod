@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "name": "iPod Player",
   "description": "A craftable iPod item that opens an in-game Spotify remote (Premium required).",
-  "authors": ["You"],
+  "authors": ["imthesmokey"],
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
