@@ -46,10 +46,18 @@ public final class SpotifyClient {
         String accessToken = "";
         String refreshToken = "";
         long expiresAtMs = 0;
+        boolean showHud = true;
     }
 
     public record State(boolean playing, String title, String artists, int volume, long progressMs, long durationMs,
-                        String albumUrl, long fetchedAtMs) {}
+                        String albumUrl, long fetchedAtMs) {
+        /** Progress in ms, advanced locally between Spotify updates while playing. */
+        public long liveProgress() {
+            long p = progressMs;
+            if (playing) p += System.currentTimeMillis() - fetchedAtMs;
+            return Math.max(0, Math.min(durationMs, p));
+        }
+    }
 
     private static Config config = new Config();
     private static volatile State state = null;
@@ -78,6 +86,13 @@ public final class SpotifyClient {
         try {
             Files.writeString(configPath(), GSON.toJson(config));
         } catch (Exception ignored) {}
+    }
+
+    public static synchronized boolean isHudEnabled() { return config.showHud; }
+
+    public static synchronized void setHudEnabled(boolean on) {
+        config.showHud = on;
+        saveConfig();
     }
 
     public static synchronized boolean hasClientId() { return !config.clientId.isBlank(); }

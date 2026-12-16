@@ -18,6 +18,7 @@ public class IpodPlayerClient implements ClientModInitializer {
             KeyMapping.Category.register(Identifier.fromNamespaceAndPath(IpodPlayerMod.MOD_ID, "main"));
 
     private static KeyMapping openKey;
+    private static int hudTicks = 0;
 
     @Override
     public void onInitializeClient() {
@@ -40,7 +41,17 @@ public class IpodPlayerClient implements ClientModInitializer {
                 InputConstants.KEY_M,
                 CATEGORY));
 
+        HudOverlay.register();
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            // Keep the HUD fed with fresh data while the player carries the item.
+            HudOverlay.carrying = client.player != null && hasPlayer(client.player);
+            if (HudOverlay.carrying && SpotifyClient.isLoggedIn() && SpotifyClient.isHudEnabled()) {
+                if (hudTicks++ % 80 == 0) SpotifyClient.refreshState();
+                SpotifyClient.State st = SpotifyClient.getState();
+                if (st != null) AlbumArt.request(st.albumUrl());
+            }
+
             while (openKey.consumeClick()) {
                 if (client.player != null && hasPlayer(client.player)) {
                     client.gui.setScreen(new IpodScreen());

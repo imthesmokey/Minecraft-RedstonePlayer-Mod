@@ -110,9 +110,18 @@ public class IpodScreen extends Screen {
                 addRenderableWidget(Button.builder(Component.literal("Vol +"), b -> adjustVolume(10))
                         .bounds(cx + 40, y + 26, 65, 20).build());
 
+                addRenderableWidget(Button.builder(hudLabel(), b -> {
+                    SpotifyClient.setHudEnabled(!SpotifyClient.isHudEnabled());
+                    b.setMessage(hudLabel());
+                }).bounds(cx - 50, y + 52, 100, 20).build());
+
                 SpotifyClient.refreshState();
             }
         }
+    }
+
+    private static Component hudLabel() {
+        return Component.literal("HUD: " + (SpotifyClient.isHudEnabled() ? "On" : "Off"));
     }
 
     private void adjustVolume(int delta) {
