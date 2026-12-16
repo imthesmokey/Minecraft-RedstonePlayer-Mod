@@ -5,6 +5,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
@@ -182,10 +183,33 @@ public class IpodScreen extends Screen {
             int filled = (int) (barW * progress / duration);
             graphics.fill(barX, barY, barX + filled, barY + 5, 0xFF1DB954);
         }
+        boolean overBar = duration > 0 && isOverBar(mouseX, mouseY);
+        if (overBar) {
+            // small white handle shows where you are and that the bar is clickable
+            int hx = barX + (int) (barW * progress / duration);
+            graphics.fill(hx - 1, barY - 2, hx + 1, barY + 7, 0xFFFFFFFF);
+        }
         String left = fmt(progress);
         String right = fmt(duration);
         graphics.text(this.font, left, barX, barY + 9, 0xFFB3B3B3, false);
         graphics.text(this.font, right, barX + barW - this.font.width(right), barY + 9, 0xFFB3B3B3, false);
+    }
+
+    private boolean isOverBar(double x, double y) {
+        return x >= barX && x <= barX + barW && y >= barY - 3 && y <= barY + 8;
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (mode == Mode.PLAYER && event.button() == 0) {
+            SpotifyClient.State s = SpotifyClient.getState();
+            if (s != null && s.durationMs() > 0 && isOverBar(event.x(), event.y())) {
+                double fraction = Math.max(0, Math.min(1, (event.x() - barX) / barW));
+                SpotifyClient.seek((long) (fraction * s.durationMs()));
+                return true;
+            }
+        }
+        return super.mouseClicked(event, doubleClick);
     }
 
     private static String fmt(long ms) {

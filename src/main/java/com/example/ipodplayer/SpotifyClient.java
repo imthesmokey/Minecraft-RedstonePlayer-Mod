@@ -290,6 +290,18 @@ public final class SpotifyClient {
     public static void pause() { command("PUT", "/me/player/pause"); }
     public static void next() { command("POST", "/me/player/next"); }
     public static void previous() { command("POST", "/me/player/previous"); }
+    /** Jump to a position (milliseconds) in the current track. */
+    public static void seek(long positionMs) {
+        long pos = Math.max(0, positionMs);
+        State s = state;
+        if (s != null) {
+            // Update the local copy right away so the bar jumps instantly.
+            state = new State(s.playing(), s.title(), s.artists(), s.volume(), pos, s.durationMs(),
+                    s.albumUrl(), System.currentTimeMillis());
+        }
+        command("PUT", "/me/player/seek?position_ms=" + pos);
+    }
+
     public static void setVolume(int percent) {
         command("PUT", "/me/player/volume?volume_percent=" + Math.max(0, Math.min(100, percent)));
     }
