@@ -16,7 +16,7 @@ public class IpodScreen extends Screen {
     private int ticks = 0;
 
     public IpodScreen() {
-        super(Component.literal("iPod"));
+        super(Component.literal("Redstone Player"));
     }
 
     private static Mode currentMode() {
@@ -32,7 +32,7 @@ public class IpodScreen extends Screen {
         int top = this.height / 2 - 70;
         int w = 220;
 
-        addRenderableWidget(new StringWidget(cx - w / 2, top, w, 12, Component.literal("\u266B iPod"), this.font));
+        addRenderableWidget(new StringWidget(cx - w / 2, top, w, 12, Component.literal("\u266B Redstone Player"), this.font));
 
         switch (mode) {
             case NEED_CLIENT_ID -> {
