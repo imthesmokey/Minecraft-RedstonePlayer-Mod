@@ -296,8 +296,6 @@ public final class SpotifyClient {
     public static void seek(long positionMs) {
         long pos = Math.max(0, positionMs);
         holdStateUntilMs = System.currentTimeMillis() + 1500;
-        long sec = pos / 1000;
-        status = String.format("Seeking to %d:%02d...", sec / 60, sec % 60);
         State s = state;
         if (s != null) {
             // Update the local copy right away so the bar jumps instantly.
