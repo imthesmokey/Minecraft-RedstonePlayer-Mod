@@ -78,8 +78,8 @@ Also available in the **Tools & Utilities** creative tab.
 Requires JDK 25.
 
 ```
-git clone https://github.com/YOUR-USERNAME/YOUR-REPO.git
-cd YOUR-REPO
+git clone https://github.com/imthesmokey/Minecraft-iPod-Mod.git
+cd Minecraft-iPod-Mod
 ./gradlew build
 ```
 
