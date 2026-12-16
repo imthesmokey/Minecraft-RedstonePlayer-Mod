@@ -37,7 +37,6 @@ public class IpodPlayerClient implements ClientModInitializer {
         // Only opens the player if the item is somewhere in the player's inventory.
         openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.ipodplayer.open",
-                InputConstants.Type.KEYSYM,
                 InputConstants.KEY_M,
                 CATEGORY));
 
