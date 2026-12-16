@@ -1,12 +1,12 @@
-# iPod Player
+# Redstone Player
 
-A Fabric mod for Minecraft that adds a craftable **iPod**. Right-click it to open an in-game Spotify remote: see what's playing, play/pause, skip tracks and adjust the volume without leaving the game.
+A Fabric mod for Minecraft that adds a craftable **Redstone Player**. Right-click it to open an in-game Spotify remote: see what's playing, play/pause, skip tracks and adjust the volume without leaving the game.
 
 > **Note:** This mod is a *remote control*. Audio plays from your Spotify app (on your PC, phone or speaker), not through Minecraft's sound engine. Spotify does not allow third-party apps to stream its audio.
 
 ## Features
 
-- Craftable iPod item with its own texture
+- Craftable Redstone Player item with its own texture
 - In-game player screen with now playing (title, artist, time) and playback controls
 - Previous / play-pause / next and volume up/down
 - Secure Spotify login (PKCE), so no password or client secret is stored
@@ -44,15 +44,15 @@ Each player uses their own free Spotify Developer app, so no shared keys are inv
    ```
 4. Under "Which API/SDKs are you planning to use?", select **Web API**, then save.
 5. Open the app's settings and copy the **Client ID**.
-6. In Minecraft, right-click the iPod, paste the Client ID, and click **Save**.
+6. In Minecraft, right-click the Redstone Player, paste the Client ID, and click **Save**.
 7. Click **Log in with Spotify**. Your browser opens; approve access, then return to the game.
 
-Your login is saved in `.minecraft/config/ipodplayer.json`, so you only need to do this once. Click **Log out** on the iPod screen to remove it.
+Your login is saved in `.minecraft/config/ipodplayer.json`, so you only need to do this once. Click **Log out** on the Redstone Player screen to remove it.
 
 ## Usage
 
 1. Open Spotify on any device and start playing something. The mod controls an active Spotify player, so one must be running.
-2. Hold the iPod and **right-click** to open the screen.
+2. Hold the Redstone Player and **right-click** to open the screen.
 3. Use the buttons to play/pause, skip, and change the volume.
 
 ## Crafting
