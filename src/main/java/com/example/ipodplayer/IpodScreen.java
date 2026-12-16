@@ -5,7 +5,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
@@ -22,6 +21,7 @@ public class IpodScreen extends Screen {
 
     // layout of the player view (set in init)
     private int artX, artY, barX, barY, barW;
+    private int lastMouseX;
 
     public IpodScreen() {
         super(Component.literal("Redstone Tunes"));
@@ -84,6 +84,12 @@ public class IpodScreen extends Screen {
                 artistLine = addRenderableWidget(new StringWidget(textX, artY + 20, textW, 12, Component.literal(""), this.font));
                 volumeLine = addRenderableWidget(new StringWidget(textX, artY + 34, textW, 12, Component.literal(""), this.font));
                 statusLine = addRenderableWidget(new StringWidget(cx - w / 2, barY + 22, w, 12, Component.literal(""), this.font));
+
+                // Invisible button over the progress bar: clicking it seeks to the clicked spot.
+                Button seekButton = Button.builder(Component.empty(), b -> onSeekPressed())
+                        .bounds(barX, barY - 3, barW, 11).build();
+                seekButton.setAlpha(0.0f);
+                addRenderableWidget(seekButton);
 
                 int y = barY + 38;
                 addRenderableWidget(Button.builder(Component.literal("\u23EE"), b -> SpotifyClient.previous())
@@ -156,6 +162,7 @@ public class IpodScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
+        lastMouseX = mouseX;
         if (mode != Mode.PLAYER) return;
 
         SpotifyClient.State s = SpotifyClient.getState();
@@ -199,17 +206,12 @@ public class IpodScreen extends Screen {
         return x >= barX && x <= barX + barW && y >= barY - 3 && y <= barY + 8;
     }
 
-    @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (mode == Mode.PLAYER && event.button() == 0) {
-            SpotifyClient.State s = SpotifyClient.getState();
-            if (s != null && s.durationMs() > 0 && isOverBar(event.x(), event.y())) {
-                double fraction = Math.max(0, Math.min(1, (event.x() - barX) / barW));
-                SpotifyClient.seek((long) (fraction * s.durationMs()));
-                return true;
-            }
-        }
-        return super.mouseClicked(event, doubleClick);
+    /** Called when the invisible button over the progress bar is pressed. */
+    private void onSeekPressed() {
+        SpotifyClient.State s = SpotifyClient.getState();
+        if (s == null || s.durationMs() <= 0) return;
+        double fraction = Math.max(0, Math.min(1, (lastMouseX - barX) / (double) barW));
+        SpotifyClient.seek((long) (fraction * s.durationMs()));
     }
 
     private static String fmt(long ms) {
