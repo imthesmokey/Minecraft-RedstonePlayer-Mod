@@ -55,6 +55,7 @@ public final class SpotifyClient {
     private static volatile State state = null;
     private static volatile String status = "";
     private static volatile boolean loggingIn = false;
+    private static volatile long holdStateUntilMs = 0;
 
     private SpotifyClient() {}
 
@@ -260,6 +261,7 @@ public final class SpotifyClient {
                         }
                     }
                 }
+                if (System.currentTimeMillis() < holdStateUntilMs) return; // Spotify can report the old position right after a seek
                 state = new State(playing, title, artists, volume, progress, duration, albumUrl, System.currentTimeMillis());
                 status = "";
             } catch (Exception e) {
@@ -293,6 +295,9 @@ public final class SpotifyClient {
     /** Jump to a position (milliseconds) in the current track. */
     public static void seek(long positionMs) {
         long pos = Math.max(0, positionMs);
+        holdStateUntilMs = System.currentTimeMillis() + 1500;
+        long sec = pos / 1000;
+        status = String.format("Seeking to %d:%02d...", sec / 60, sec % 60);
         State s = state;
         if (s != null) {
             // Update the local copy right away so the bar jumps instantly.
@@ -300,6 +305,10 @@ public final class SpotifyClient {
                     s.albumUrl(), System.currentTimeMillis());
         }
         command("PUT", "/me/player/seek?position_ms=" + pos);
+        EXEC.submit(() -> {
+            try { Thread.sleep(1700); } catch (InterruptedException ignored) {}
+            refreshState();
+        });
     }
 
     public static void setVolume(int percent) {
