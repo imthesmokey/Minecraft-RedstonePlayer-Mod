@@ -48,7 +48,8 @@ public final class SpotifyClient {
         long expiresAtMs = 0;
     }
 
-    public record State(boolean playing, String title, String artists, int volume, long progressMs, long durationMs) {}
+    public record State(boolean playing, String title, String artists, int volume, long progressMs, long durationMs,
+                        String albumUrl, long fetchedAtMs) {}
 
     private static Config config = new Config();
     private static volatile State state = null;
@@ -228,7 +229,7 @@ public final class SpotifyClient {
                     JsonElement v = o.getAsJsonObject("device").get("volume_percent");
                     if (v != null && !v.isJsonNull()) volume = v.getAsInt();
                 }
-                String title = "Unknown", artists = "";
+                String title = "Unknown", artists = "", albumUrl = "";
                 long duration = 0;
                 if (o.has("item") && o.get("item").isJsonObject()) {
                     JsonObject item = o.getAsJsonObject("item");
@@ -243,8 +244,23 @@ public final class SpotifyClient {
                         }
                         artists = sb.toString();
                     }
+                    if (item.has("album") && item.get("album").isJsonObject()) {
+                        JsonObject album = item.getAsJsonObject("album");
+                        if (album.has("images") && album.get("images").isJsonArray()) {
+                            String first = "", best = "";
+                            int bestW = Integer.MAX_VALUE;
+                            for (JsonElement e : album.getAsJsonArray("images")) {
+                                JsonObject io = e.getAsJsonObject();
+                                String u = io.get("url").getAsString();
+                                int w = io.has("width") && !io.get("width").isJsonNull() ? io.get("width").getAsInt() : 0;
+                                if (first.isEmpty()) first = u;
+                                if (w >= 64 && w < bestW) { bestW = w; best = u; }
+                            }
+                            albumUrl = best.isEmpty() ? first : best;
+                        }
+                    }
                 }
-                state = new State(playing, title, artists, volume, progress, duration);
+                state = new State(playing, title, artists, volume, progress, duration, albumUrl, System.currentTimeMillis());
                 status = "";
             } catch (Exception e) {
                 status = "Error: " + e.getMessage();
