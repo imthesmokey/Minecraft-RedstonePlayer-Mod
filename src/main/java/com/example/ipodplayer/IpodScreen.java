@@ -1,0 +1,137 @@
+package com.example.ipodplayer;
+
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+public class IpodScreen extends Screen {
+    private enum Mode { NEED_CLIENT_ID, NEED_LOGIN, PLAYER }
+
+    private Mode mode;
+    private EditBox clientIdBox;
+    private StringWidget titleLine, artistLine, statusLine, timeLine;
+    private Button playPause;
+    private int ticks = 0;
+
+    public IpodScreen() {
+        super(Component.literal("iPod"));
+    }
+
+    private static Mode currentMode() {
+        if (!SpotifyClient.hasClientId()) return Mode.NEED_CLIENT_ID;
+        if (!SpotifyClient.isLoggedIn()) return Mode.NEED_LOGIN;
+        return Mode.PLAYER;
+    }
+
+    @Override
+    protected void init() {
+        mode = currentMode();
+        int cx = this.width / 2;
+        int top = this.height / 2 - 70;
+        int w = 220;
+
+        addRenderableWidget(new StringWidget(cx - w / 2, top, w, 12, Component.literal("\u266B iPod"), this.font));
+
+        switch (mode) {
+            case NEED_CLIENT_ID -> {
+                addRenderableWidget(new StringWidget(cx - 150, top + 20, 300, 12,
+                        Component.literal("1) Create an app at developer.spotify.com/dashboard"), this.font));
+                addRenderableWidget(new StringWidget(cx - 150, top + 34, 300, 12,
+                        Component.literal("2) Redirect URI: " + SpotifyClient.REDIRECT_URI), this.font));
+                addRenderableWidget(new StringWidget(cx - 150, top + 48, 300, 12,
+                        Component.literal("3) Paste your Client ID below"), this.font));
+                clientIdBox = new EditBox(this.font, cx - w / 2, top + 66, w, 20, Component.literal("Client ID"));
+                clientIdBox.setMaxLength(64);
+                addRenderableWidget(clientIdBox);
+                addRenderableWidget(Button.builder(Component.literal("Save"), b -> {
+                    if (!clientIdBox.getValue().isBlank()) {
+                        SpotifyClient.setClientId(clientIdBox.getValue());
+                        rebuildWidgets();
+                    }
+                }).bounds(cx - 50, top + 94, 100, 20).build());
+            }
+            case NEED_LOGIN -> {
+                statusLine = addRenderableWidget(new StringWidget(cx - w / 2, top + 24, w, 12, Component.literal(""), this.font));
+                addRenderableWidget(Button.builder(Component.literal("Log in with Spotify"), b -> SpotifyClient.login())
+                        .bounds(cx - 70, top + 50, 140, 20).build());
+                addRenderableWidget(Button.builder(Component.literal("Change Client ID"), b -> {
+                    SpotifyClient.setClientId("");
+                    rebuildWidgets();
+                }).bounds(cx - 70, top + 76, 140, 20).build());
+            }
+            case PLAYER -> {
+                titleLine = addRenderableWidget(new StringWidget(cx - w / 2, top + 20, w, 12, Component.literal("..."), this.font));
+                artistLine = addRenderableWidget(new StringWidget(cx - w / 2, top + 34, w, 12, Component.literal(""), this.font));
+                timeLine = addRenderableWidget(new StringWidget(cx - w / 2, top + 48, w, 12, Component.literal(""), this.font));
+                statusLine = addRenderableWidget(new StringWidget(cx - w / 2, top + 62, w, 12, Component.literal(""), this.font));
+
+                int y = top + 82;
+                addRenderableWidget(Button.builder(Component.literal("\u23EE"), b -> SpotifyClient.previous())
+                        .bounds(cx - 70, y, 40, 20).build());
+                playPause = addRenderableWidget(Button.builder(Component.literal("\u25B6"), b -> {
+                    SpotifyClient.State s = SpotifyClient.getState();
+                    if (s != null && s.playing()) SpotifyClient.pause(); else SpotifyClient.play();
+                }).bounds(cx - 20, y, 40, 20).build());
+                addRenderableWidget(Button.builder(Component.literal("\u23ED"), b -> SpotifyClient.next())
+                        .bounds(cx + 30, y, 40, 20).build());
+
+                addRenderableWidget(Button.builder(Component.literal("Vol -"), b -> adjustVolume(-10))
+                        .bounds(cx - 70, y + 26, 65, 20).build());
+                addRenderableWidget(Button.builder(Component.literal("Vol +"), b -> adjustVolume(10))
+                        .bounds(cx + 5, y + 26, 65, 20).build());
+
+                addRenderableWidget(Button.builder(Component.literal("Log out"), b -> {
+                    SpotifyClient.logout();
+                    rebuildWidgets();
+                }).bounds(cx - 35, y + 56, 70, 20).build());
+
+                SpotifyClient.refreshState();
+            }
+        }
+    }
+
+    private void adjustVolume(int delta) {
+        SpotifyClient.State s = SpotifyClient.getState();
+        int v = s == null ? 50 : s.volume();
+        SpotifyClient.setVolume(v + delta);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (currentMode() != mode) {
+            rebuildWidgets();
+            return;
+        }
+        if (statusLine != null) statusLine.setMessage(Component.literal(SpotifyClient.getStatus()));
+        if (mode != Mode.PLAYER) return;
+
+        if (++ticks % 40 == 0) SpotifyClient.refreshState();
+
+        SpotifyClient.State s = SpotifyClient.getState();
+        if (s == null) {
+            titleLine.setMessage(Component.literal("Nothing playing"));
+            artistLine.setMessage(Component.literal(""));
+            timeLine.setMessage(Component.literal(""));
+            playPause.setMessage(Component.literal("\u25B6"));
+        } else {
+            titleLine.setMessage(Component.literal(s.title()));
+            artistLine.setMessage(Component.literal(s.artists()));
+            timeLine.setMessage(Component.literal(fmt(s.progressMs()) + " / " + fmt(s.durationMs())
+                    + "   Vol " + s.volume() + "%"));
+            playPause.setMessage(Component.literal(s.playing() ? "\u23F8" : "\u25B6"));
+        }
+    }
+
+    private static String fmt(long ms) {
+        long sec = ms / 1000;
+        return String.format("%d:%02d", sec / 60, sec % 60);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

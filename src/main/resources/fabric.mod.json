@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "ipodplayer",
+  "version": "1.0.0",
+  "name": "iPod Player",
+  "description": "A craftable iPod item that opens an in-game Spotify remote (Premium required).",
+  "authors": ["You"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.example.ipodplayer.IpodPlayerMod"],
+    "client": ["com.example.ipodplayer.IpodPlayerClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
