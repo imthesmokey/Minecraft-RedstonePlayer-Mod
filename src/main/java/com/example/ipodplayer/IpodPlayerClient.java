@@ -44,12 +44,22 @@ public class IpodPlayerClient implements ClientModInitializer {
         HudOverlay.register();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            // Keep the HUD fed with fresh data while the player carries the item.
+            // While the player carries the item, keep Spotify's state fresh (for the HUD and the music mute).
             HudOverlay.carrying = client.player != null && hasPlayer(client.player);
-            if (HudOverlay.carrying && SpotifyClient.isLoggedIn() && SpotifyClient.isHudEnabled()) {
+            boolean muteOn = SpotifyClient.isMuteGameMusicEnabled();
+            boolean polling = HudOverlay.carrying && SpotifyClient.isLoggedIn()
+                    && (SpotifyClient.isHudEnabled() || muteOn);
+            if (polling) {
                 if (hudTicks++ % 80 == 0) SpotifyClient.refreshState();
                 SpotifyClient.State st = SpotifyClient.getState();
                 if (st != null) AlbumArt.request(st.albumUrl());
+
+                // Spotify is playing (and the data is recent): silence Minecraft's background music.
+                // When Spotify pauses or stops, we simply stop interfering and the game music returns by itself.
+                if (muteOn && st != null && st.playing()
+                        && System.currentTimeMillis() - st.fetchedAtMs() < 15_000) {
+                    client.getMusicManager().stopPlaying();
+                }
             }
 
             while (openKey.consumeClick()) {

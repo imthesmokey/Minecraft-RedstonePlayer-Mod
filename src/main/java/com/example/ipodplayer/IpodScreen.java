@@ -113,11 +113,19 @@ public class IpodScreen extends Screen {
                 addRenderableWidget(Button.builder(hudLabel(), b -> {
                     SpotifyClient.setHudEnabled(!SpotifyClient.isHudEnabled());
                     b.setMessage(hudLabel());
-                }).bounds(cx - 50, y + 52, 100, 20).build());
+                }).bounds(cx - 112, y + 52, 110, 20).build());
+                addRenderableWidget(Button.builder(muteLabel(), b -> {
+                    SpotifyClient.setMuteGameMusicEnabled(!SpotifyClient.isMuteGameMusicEnabled());
+                    b.setMessage(muteLabel());
+                }).bounds(cx + 2, y + 52, 110, 20).build());
 
                 SpotifyClient.refreshState();
             }
         }
+    }
+
+    private static Component muteLabel() {
+        return Component.literal("Mute MC music: " + (SpotifyClient.isMuteGameMusicEnabled() ? "On" : "Off"));
     }
 
     private static Component hudLabel() {

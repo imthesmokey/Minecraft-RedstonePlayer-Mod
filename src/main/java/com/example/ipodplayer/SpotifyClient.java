@@ -47,6 +47,7 @@ public final class SpotifyClient {
         String refreshToken = "";
         long expiresAtMs = 0;
         boolean showHud = true;
+        boolean muteGameMusic = true;
     }
 
     public record State(boolean playing, String title, String artists, int volume, long progressMs, long durationMs,
@@ -92,6 +93,13 @@ public final class SpotifyClient {
 
     public static synchronized void setHudEnabled(boolean on) {
         config.showHud = on;
+        saveConfig();
+    }
+
+    public static synchronized boolean isMuteGameMusicEnabled() { return config.muteGameMusic; }
+
+    public static synchronized void setMuteGameMusicEnabled(boolean on) {
+        config.muteGameMusic = on;
         saveConfig();
     }
 
