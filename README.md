@@ -52,7 +52,7 @@ Your login is saved in `.minecraft/config/ipodplayer.json`, so you only need to 
 ## Usage
 
 1. Open Spotify on any device and start playing something. The mod controls an active Spotify player, so one must be running.
-2. Hold the Redstone Player and **right-click** to open the screen.
+2. Hold the Redstone Player and **right-click** to open the screen, or press the key bind while the Redstone Player is in your inventory (Defaulted to M)
 3. Use the buttons to play/pause, skip, and change the volume.
 
 ## Crafting
